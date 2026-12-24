@@ -1,0 +1,37 @@
+name: autopost
+on:
+  schedule:
+    - cron: "17 */2 * * *"   # страховка: оживить цепочку, если оборвалась
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: autopost, cancel-in-progress: false }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install certifi
+      - name: post if a slot is due
+        env: { IG_TOKEN: "${{ secrets.IG_TOKEN }}", IG_USER_ID: "${{ secrets.IG_USER_ID }}" }
+        run: python post.py now
+      - name: save state
+        run: |
+          git config user.name "autopost"; git config user.email "autopost@users.noreply.github.com"
+          git add data/posted.json && git commit -m "state $(date -u +%FT%H:%M)" && (git push || (git pull --rebase -q -X theirs origin main && git push)) || true
+      - name: wait for next slot and post
+        env: { IG_TOKEN: "${{ secrets.IG_TOKEN }}", IG_USER_ID: "${{ secrets.IG_USER_ID }}" }
+        run: git pull -q origin main; python post.py wait
+      - name: save state again
+        run: |
+          git config user.name "autopost"; git config user.email "autopost@users.noreply.github.com"
+          git add data/posted.json && git commit -m "state $(date -u +%FT%H:%M)" && (git push || (git pull --rebase -q -X theirs origin main && git push)) || true
+      - name: chain next run
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run post.yml --ref main
