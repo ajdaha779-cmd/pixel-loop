@@ -32,6 +32,6 @@ jobs:
           git config user.name "autopost"; git config user.email "autopost@users.noreply.github.com"
           git add data/posted.json && git commit -m "state $(date -u +%FT%H:%M)" && (git push || (git pull --rebase -q -X theirs origin main && git push)) || true
       - name: chain next run
-        if: always()
+        if: always() && hashFiles('PAUSE') == ''
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh workflow run post.yml --ref main

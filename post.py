@@ -42,6 +42,9 @@ def next_slot(now):
 
 
 def post_one(slot):
+    if (ROOT / "PAUSE").exists():
+        print("пауза (файл PAUSE) — не публикую")
+        return False
     st, todo = load()
     if not todo:
         print("очередь пуста")
