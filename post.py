@@ -13,7 +13,7 @@ import instagram
 
 ROOT = Path(__file__).resolve().parent
 TZ = ZoneInfo("Europe/Moscow")
-SLOTS = [(h, 0) for h in range(1, 24, 2)]   # МСК: круглосуточно каждые 2 ч (01, 03 … 23)
+SLOTS = [(9, 0), (12, 0), (15, 0), (18, 0), (20, 0), (22, 0)]   # МСК: 6 в день, только активное время (с 29.12)
 STATE = ROOT / "data" / "posted.json"
 REPO = os.environ.get("GITHUB_REPOSITORY", "ajdaha779-cmd/pixel-loop")
 
