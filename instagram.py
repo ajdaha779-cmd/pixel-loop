@@ -27,7 +27,7 @@ def publish_reel(video_url, caption):
     """Instagram сам забирает ролик по публичной ссылке (прямая загрузка ломается на роликах длиннее ~35 с)."""
     tok, uid = os.environ["IG_TOKEN"].strip(), os.environ["IG_USER_ID"].strip()
     cid = http("POST", f"{API}/{uid}/media", {"media_type": "REELS", "caption": caption, "share_to_feed": "true",
-                                               "video_url": video_url, "thumb_offset": "0", "access_token": tok})["id"]
+                                               "video_url": video_url, "thumb_offset": "3000", "access_token": tok})["id"]
     for _ in range(90):
         st = http("GET", f"{API}/{cid}", {"fields": "status_code,status", "access_token": tok})
         if st.get("status_code") == "FINISHED":

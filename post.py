@@ -26,7 +26,10 @@ def load():
 
 
 def slot_times(day):
-    return [dt.datetime(day.year, day.month, day.day, h, m, tzinfo=TZ) for h, m in SLOTS]
+    # случайный, но постоянный для даты сдвиг 5–39 мин, чтобы не постить ровно в :00 (с 30.12)
+    import zlib
+    return [dt.datetime(day.year, day.month, day.day, h, m, tzinfo=TZ)
+            + dt.timedelta(minutes=5 + zlib.crc32(f"{day:%Y%m%d}{h}".encode()) % 35) for h, m in SLOTS]
 
 
 def current_slot(now):
@@ -53,7 +56,8 @@ def post_one(slot):
         print(f"слот {slot:%d.%m %H:%M} уже отработан")
         return False
     f = todo[0]
-    cap_file = ROOT / "captions" / (Path(f).stem + ".txt")
+    cap_dir = "captions_ru" if (ROOT / "RU").exists() else "captions"   # файл RU включает русские подписи
+    cap_file = ROOT / cap_dir / (Path(f).stem + ".txt")
     caption = cap_file.read_text().strip() if cap_file.exists() else ""
     url = f"https://github.com/{REPO}/releases/download/videos/{f}"
     mid = instagram.publish_reel(url, caption)
